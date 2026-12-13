@@ -1,0 +1,6 @@
+# Deny everything, then allow only what the build needs.
+*
+!requirements.txt
+!app/
+**/__pycache__
+**/*.py[cod]
