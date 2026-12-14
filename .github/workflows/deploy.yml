@@ -68,24 +68,30 @@ jobs:
           cache-to: type=gha,mode=max
 
   deploy:
-    name: Deploy to EC2
+    name: Deploy to VM
     needs: publish
-    # Skipped until the infrastructure exists and the variable is set.
-    if: vars.EC2_INSTANCE_ID != ''
+    # Skipped until the VM is ready and the variable is set.
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     environment: production
     permissions:
       contents: read
-      id-token: write # required for AWS OIDC
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
-        with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.VM_SSH_KEY }}
+          HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
       - name: Deploy, smoke test and roll back on failure
         env:
-          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          TARGET: ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}
           IMAGE: ${{ needs.publish.outputs.image }}:${{ github.sha }}
           VERSION: ${{ needs.publish.outputs.version }}
-        run: bash scripts/ssm-deploy.sh
+        run: |
+          ssh -o BatchMode=yes -o ConnectTimeout=15 "$TARGET" \
+            "bash -s -- '$IMAGE' '$VERSION'" < scripts/deploy.sh
