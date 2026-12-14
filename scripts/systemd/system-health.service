@@ -1,0 +1,9 @@
+[Unit]
+Description=System health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/system_health.sh --json --log /var/log/system-health/health_log.txt
+LogsDirectory=system-health
+# A warning (1) is a normal result; critical (2) and errors (3) mark the unit failed.
+SuccessExitStatus=1

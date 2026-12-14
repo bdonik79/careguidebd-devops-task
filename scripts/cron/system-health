@@ -1,0 +1,2 @@
+# Copy to /etc/cron.d/system-health (use this OR the systemd timer, not both).
+*/5 * * * * root /usr/local/bin/system_health.sh --log /var/log/system-health/health_log.txt >/dev/null 2>&1

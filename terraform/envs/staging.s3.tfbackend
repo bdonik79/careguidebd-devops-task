@@ -1,0 +1,3 @@
+bucket = "devops-task-tfstate-ACCOUNT_ID"
+key    = "staging/terraform.tfstate"
+region = "ap-southeast-1"

@@ -1,0 +1,56 @@
+// Collect the logs of every container on this Docker host and send them to Loki.
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Only two target labels, both with a small set of values.
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.app_json.receiver]
+}
+
+loki.process "app_json" {
+  forward_to = [loki.write.default.receiver]
+
+  // Parse JSON only for the app.
+  stage.match {
+    selector = "{service=\"app\"}"
+
+    stage.json {
+      expressions = {level = "level", path = "path", status = "status"}
+    }
+
+    // level has five possible values, so it is safe as a label.
+    stage.labels {
+      values = {level = ""}
+    }
+
+    // path and status can vary widely, so they are not indexed as labels.
+    stage.structured_metadata {
+      values = {path = "", status = ""}
+    }
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

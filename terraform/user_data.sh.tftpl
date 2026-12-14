@@ -1,0 +1,18 @@
+#!/bin/bash
+# Runs once, as root, on first boot. Output: /var/log/cloud-init-output.log
+set -euo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+cat > /etc/devops-task.env <<'ENV'
+APP_ENV=${app_env}
+HOST_PORT=80
+LOG_GROUP=${log_group}
+AWS_REGION=${region}
+ENV
+
+# The same script the pipeline uses, so both start the container identically.
+echo '${deploy_script}' | base64 -d > /usr/local/bin/deploy.sh
+chmod 755 /usr/local/bin/deploy.sh
+/usr/local/bin/deploy.sh '${app_image}'

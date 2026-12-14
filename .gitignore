@@ -6,3 +6,16 @@ __pycache__/
 .coverage
 coverage.xml
 .env
+
+# Terraform (commit .terraform.lock.hcl)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Kubernetes secret values
+k8s/secret.env
+
+# Health script output
+health_log.txt*

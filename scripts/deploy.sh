@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Runs ON the EC2 instance. Replaces the app container and rolls back to the
 # previous image if the new one fails the smoke test.
-# Usage: deploy.sh <image:tag> <expected-version>
+# Also used by user data for the first start.
+# Usage: deploy.sh <image:tag> [expected-version]
 set -euo pipefail
 
-IMAGE=${1:?usage: deploy.sh <image:tag> <expected-version>}
-VERSION=${2:?usage: deploy.sh <image:tag> <expected-version>}
+IMAGE=${1:?usage: deploy.sh <image:tag> [expected-version]}
+VERSION=${2:-}
 
 # Per-instance settings (written by the bootstrap script), if present.
 ENV_FILE=${ENV_FILE:-/etc/devops-task.env}
@@ -64,7 +65,7 @@ docker pull "$IMAGE"
 
 echo "Deploying $IMAGE (previous: ${previous:-none})"
 if run_container "$IMAGE" && smoke_test "$VERSION"; then
-  echo "Deployment succeeded: version $VERSION"
+  echo "Deployment succeeded: $IMAGE"
   docker image prune --all --force --filter "until=168h" >/dev/null || true
   exit 0
 fi
