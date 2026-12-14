@@ -111,7 +111,7 @@ pytest --cov=app --cov-report=term-missing
 
 - Multi-stage build on `python:3.13.15-alpine3.24`
 - Runs as UID 10001, with HEALTHCHECK and OCI labels
-- Final image size: **TODO** (run `docker image ls devops-task` after building)
+- Final image size: **TODO0** (run `docker image ls devops-task` after building)
 
 ## CI/CD
 
