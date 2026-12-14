@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 
-# Never run two deployments at once, and never cancel one halfway.
+# Never run two deployments at once, and never cancel one halfway test.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # MAJOR.MINOR comes from the code; PATCH is the pipeline run number.
+      # MAJOR.MINOR comes from the code; PATCH is the pipeline run number test.
       - name: Compute image name and version
         id: meta
         run: |
