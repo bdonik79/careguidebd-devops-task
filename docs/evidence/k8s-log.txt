@@ -1,0 +1,296 @@
+===== 1. Cluster =====
+INFO[0000] portmapping '8081:80' targets the loadbalancer: defaulting to [servers:*:proxy agents:*:proxy] 
+INFO[0000] Prep: Network                                
+INFO[0000] Created network 'k3d-devops'                 
+INFO[0000] Created image volume k3d-devops-images       
+INFO[0000] Starting new tools node...                   
+INFO[0000] Starting node 'k3d-devops-tools'             
+INFO[0001] Creating node 'k3d-devops-server-0'          
+INFO[0001] Creating node 'k3d-devops-agent-0'           
+INFO[0001] Creating node 'k3d-devops-agent-1'           
+INFO[0001] Creating LoadBalancer 'k3d-devops-serverlb'  
+INFO[0001] Using the k3d-tools node to gather environment information 
+INFO[0001] HostIP: using network gateway 172.18.0.1 address 
+INFO[0001] Starting cluster 'devops'                    
+INFO[0001] Starting servers...                          
+INFO[0001] Starting node 'k3d-devops-server-0'          
+INFO[0007] Starting agents...                           
+INFO[0007] Starting node 'k3d-devops-agent-1'           
+INFO[0007] Starting node 'k3d-devops-agent-0'           
+INFO[0010] Starting helpers...                          
+INFO[0011] Starting node 'k3d-devops-serverlb'          
+INFO[0017] Injecting records for hostAliases (incl. host.k3d.internal) and for 4 network members into CoreDNS configmap... 
+INFO[0019] Cluster 'devops' created successfully!       
+INFO[0019] You can now use it like this:                
+kubectl cluster-info
+node/k3d-devops-agent-0 condition met
+node/k3d-devops-agent-1 condition met
+node/k3d-devops-server-0 condition met
+NAME                  STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                 CONTAINER-RUNTIME
+k3d-devops-agent-0    Ready    <none>          9s    v1.35.5+k3s1   172.18.0.4    <none>        K3s v1.35.5+k3s1   5.14.0-741.22.1.el9_9.x86_64   containerd://2.2.3-k3s1
+k3d-devops-agent-1    Ready    <none>          9s    v1.35.5+k3s1   172.18.0.3    <none>        K3s v1.35.5+k3s1   5.14.0-741.22.1.el9_9.x86_64   containerd://2.2.3-k3s1
+k3d-devops-server-0   Ready    control-plane   12s   v1.35.5+k3s1   172.18.0.2    <none>        K3s v1.35.5+k3s1   5.14.0-741.22.1.el9_9.x86_64   containerd://2.2.3-k3s1
+
+===== 2. Build images =====
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.75kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13.15-alpine3.24
+#2 DONE 1.5s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 211B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 748B done
+#4 DONE 0.0s
+
+#5 [builder 1/4] FROM docker.io/library/python:3.13.15-alpine3.24@sha256:79e7a9b9ff1cbceff819f856fb374477792a5967759d94df266de7b7b4120e6f
+#5 resolve docker.io/library/python:3.13.15-alpine3.24@sha256:79e7a9b9ff1cbceff819f856fb374477792a5967759d94df266de7b7b4120e6f 0.1s done
+#5 DONE 0.1s
+
+#6 [runtime 2/5] RUN python -m pip uninstall -y pip     && addgroup -S -g 10001 app     && adduser -S -D -H -u 10001 -G app app
+#6 CACHED
+
+#7 [runtime 3/5] WORKDIR /srv
+#7 CACHED
+
+#8 [builder 3/4] COPY requirements.txt .
+#8 CACHED
+
+#9 [builder 4/4] RUN python -m venv /opt/venv     && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt     && /opt/venv/bin/pip uninstall -y pip
+#9 CACHED
+
+#10 [builder 2/4] WORKDIR /build
+#10 CACHED
+
+#11 [runtime 4/5] COPY --from=builder /opt/venv /opt/venv
+#11 CACHED
+
+#12 [runtime 5/5] COPY app ./app
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:5f312b724216fde024c0751ca1b2f7775e1e7c9e2c9cf01cf6c0b89e226a22c3 0.0s done
+#13 exporting config sha256:b8a6ad3b7dae56271e51cbfdc9490909f3de5858559b3e13323bfa0ed159b844 0.0s done
+#13 exporting attestation manifest sha256:40f50df5a864c3356c0f8f221247703b3a296508117a6bcdbfbdbe0f01724c8d
+#13 exporting attestation manifest sha256:40f50df5a864c3356c0f8f221247703b3a296508117a6bcdbfbdbe0f01724c8d 0.1s done
+#13 exporting manifest list sha256:536deecfc30cfacf2595cda70c3b61e6a9c7cf70b167d66ae28a33a29396da26 0.0s done
+#13 naming to docker.io/library/devops-task:1.0.0 done
+#13 unpacking to docker.io/library/devops-task:1.0.0
+#13 unpacking to docker.io/library/devops-task:1.0.0 0.5s done
+#13 DONE 0.7s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.75kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13.15-alpine3.24
+#2 DONE 0.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 211B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 748B done
+#4 DONE 0.0s
+
+#5 [builder 1/4] FROM docker.io/library/python:3.13.15-alpine3.24@sha256:79e7a9b9ff1cbceff819f856fb374477792a5967759d94df266de7b7b4120e6f
+#5 resolve docker.io/library/python:3.13.15-alpine3.24@sha256:79e7a9b9ff1cbceff819f856fb374477792a5967759d94df266de7b7b4120e6f 0.1s done
+#5 DONE 0.1s
+
+#6 [runtime 3/5] WORKDIR /srv
+#6 CACHED
+
+#7 [builder 2/4] WORKDIR /build
+#7 CACHED
+
+#8 [builder 4/4] RUN python -m venv /opt/venv     && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt     && /opt/venv/bin/pip uninstall -y pip
+#8 CACHED
+
+#9 [runtime 2/5] RUN python -m pip uninstall -y pip     && addgroup -S -g 10001 app     && adduser -S -D -H -u 10001 -G app app
+#9 CACHED
+
+#10 [builder 3/4] COPY requirements.txt .
+#10 CACHED
+
+#11 [runtime 4/5] COPY --from=builder /opt/venv /opt/venv
+#11 CACHED
+
+#12 [runtime 5/5] COPY app ./app
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers done
+#13 exporting manifest sha256:7533c408a3c845def0816148231ac2c6fb8bcf6f436426a8b220c9ae02bbc19b 0.0s done
+#13 exporting config sha256:64cec1ff77d41815be7957cf2bd0670c78601ad27defb99a43fabd7521a6fdd0 0.0s done
+#13 exporting attestation manifest sha256:5a10f39cc1206e5d2bae77c46671104dca1260701042e09269b6476a8390e8e0 0.0s done
+#13 exporting manifest list sha256:5aa6423c75bf3e79a4259c732f019cf3e1616458871c38edd3dd2568b8222da9
+#13 exporting manifest list sha256:5aa6423c75bf3e79a4259c732f019cf3e1616458871c38edd3dd2568b8222da9 0.1s done
+#13 naming to docker.io/library/devops-task:1.0.1 done
+#13 unpacking to docker.io/library/devops-task:1.0.1 0.0s done
+#13 DONE 0.2s
+IMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA
+devops-task:1.0.0   536deecfc30c       94.3MB           23MB        
+devops-task:1.0.1   5aa6423c75bf       94.3MB           23MB        
+INFO[0000] Importing image(s) into cluster 'devops'     
+INFO[0000] Starting new tools node...                   
+INFO[0000] Starting node 'k3d-devops-tools'             
+INFO[0000] Saving 2 image(s) from runtime...            
+INFO[0002] Importing images into nodes...               
+INFO[0002] Importing images from tarball '/k3d/images/k3d-devops-images-20261215034040.tar' into node 'k3d-devops-server-0'... 
+INFO[0002] Importing images from tarball '/k3d/images/k3d-devops-images-20261215034040.tar' into node 'k3d-devops-agent-1'... 
+INFO[0002] Importing images from tarball '/k3d/images/k3d-devops-images-20261215034040.tar' into node 'k3d-devops-agent-0'... 
+INFO[0009] Removing the tarball(s) from image volume... 
+INFO[0010] Removing k3d-tools node...                   
+INFO[0018] Successfully imported image(s)               
+INFO[0018] Successfully imported 2 image(s) into 1 cluster(s) 
+
+===== 3. Deploy =====
+namespace/devops-task created
+configmap/devops-task-config created
+secret/devops-task-secret-bc87hd49c5 created
+service/devops-task created
+deployment.apps/devops-task created
+horizontalpodautoscaler.autoscaling/devops-task created
+ingress.networking.k8s.io/devops-task created
+Waiting for deployment "devops-task" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "devops-task" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "devops-task" rollout to finish: 0 of 2 updated replicas are available...
+deployment "devops-task" successfully rolled out
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+
+===== 4. Checks =====
+NAME                               READY   STATUS    RESTARTS   AGE     IP          NODE                  NOMINATED NODE   READINESS GATES
+pod/devops-task-76574d5796-dpg89   1/1     Running   0          2m23s   10.42.2.3   k3d-devops-server-0   <none>           <none>
+pod/devops-task-76574d5796-qdrc2   1/1     Running   0          2m23s   10.42.0.4   k3d-devops-agent-0    <none>           <none>
+
+NAME                  TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE     SELECTOR
+service/devops-task   ClusterIP   10.43.116.199   <none>        80/TCP    2m23s   app.kubernetes.io/name=devops-task
+
+NAME                                    CLASS     HOSTS                   ADDRESS                            PORTS   AGE
+ingress.networking.k8s.io/devops-task   traefik   devops-task.localhost   172.18.0.2,172.18.0.3,172.18.0.4   80      2m23s
+
+NAME                                              REFERENCE                TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/devops-task   Deployment/devops-task   cpu: 2%/70%   2         5         2          2m23s
+
+NAME                           DATA   AGE
+configmap/devops-task-config   3      2m24s
+configmap/kube-root-ca.crt     1      2m24s
+
+NAME                                   TYPE     DATA   AGE
+secret/devops-task-secret-bc87hd49c5   Opaque   1      2m24s
+Name:                   devops-task
+Namespace:              devops-task
+CreationTimestamp:      Tue, 15 Dec 2026 03:40:59 +0000
+Labels:                 app.kubernetes.io/name=devops-task
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=devops-task
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        5
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=devops-task
+  Containers:
+   app:
+    Image:      devops-task:1.0.0
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   96Mi
+    Liveness:   http-get http://:http/health delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:http/health delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=2
+    Environment Variables from:
+      devops-task-config             ConfigMap  Optional: false
+      devops-task-secret-bc87hd49c5  Secret     Optional: false
+    Environment:                     <none>
+    Mounts:
+      /tmp from tmp (rw)
+  Volumes:
+   tmp:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     16Mi
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   devops-task-76574d5796 (2/2 replicas created)
+Events:
+  Type    Reason             Age    From                   Message
+  ----    ------             ----   ----                   -------
+  Normal  ScalingReplicaSet  2m24s  deployment-controller  Scaled up replica set devops-task-76574d5796 from 0 to 2
+uid=10001(app) gid=10001(app) groups=10001(app)
+touch: /test: Read-only file system
+command terminated with exit code 1
+Root filesystem is read-only (expected)
+NAME                           CPU(cores)   MEMORY(bytes)   
+devops-task-76574d5796-dpg89   3m           35Mi            
+devops-task-76574d5796-qdrc2   3m           35Mi            
+
+===== 5. Rolling update =====
+deployment.apps/devops-task image updated
+Waiting for deployment "devops-task" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+deployment "devops-task" successfully rolled out
+NAME                           READY   STATUS        RESTARTS   AGE
+devops-task-6d97b9b55c-dgxfv   1/1     Running       0          23s
+devops-task-6d97b9b55c-h2gws   1/1     Running       0          11s
+devops-task-76574d5796-dpg89   1/1     Terminating   0          2m52s
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.1"}
+
+===== 6. Rollback =====
+Warning: resource deployments/devops-task was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/devops-task rolled back
+Waiting for deployment "devops-task" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+deployment "devops-task" successfully rolled out
+deployment.apps/devops-task 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+
+===== 7. Availability result =====
+0
+03:45:21 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+03:45:21 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+03:45:22 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+03:45:22 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+03:45:22 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+03:45:22 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+03:45:22 {"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+requests=537 failed=0

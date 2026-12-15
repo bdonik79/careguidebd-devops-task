@@ -149,6 +149,20 @@ Also required:
 - The role needs `ssm:SendCommand` (this instance and `AWS-RunShellScript`) and `ssm:GetCommandInvocation`.
 - The instance needs Docker, curl, and a running SSM agent.
 
+### CI/CD run results
+
+Push to `main`, commit `b97d958`: all CI gates and the multi-arch build and push succeeded. Total test coverage was 85%. The **Deploy to EC2 job was skipped** because no AWS instance is configured.
+
+![Workflow summary](docs/screenshots/ci-summary.png)
+
+![Lint, test and coverage](docs/screenshots/ci-test.png)
+
+![Dockerfile and shell lint](docs/screenshots/ci-lint.png)
+
+![Image build and Trivy scan](docs/screenshots/ci-scan.png)
+
+![Multi-arch build and push](docs/screenshots/ci-publish.png)
+
 ## Terraform (AWS)
 
 Requires Terraform 1.10 or newer and AWS CLI credentials from a temporary login.
@@ -508,12 +522,16 @@ I used Claude (an AI assistant by Anthropic) heavily in this task: it analysed t
 - Confirmed the container runs as UID 10001 with a read-only root filesystem
 - Ran the rolling update and `rollout undo` while sending requests (537 requests, 0 failed)
 - Started the Docker Compose monitoring stack
+- Pushed to GitHub and checked the workflow run on `main`
 
 ## Evidence
 
 - [x] Rolling update and `rollout undo` output: [Kubernetes test results](#test-results)
 - [ ] Grafana dashboards (see Observability > Screenshots)
+- [x] CI and image push on `main`: [CI/CD run results](#cicd-run-results)
 - [ ] Pull request with passing checks
 - [ ] Successful deploy run (workflow log)
 - [ ] `terraform plan` and `apply`
 - [ ] CloudWatch log group
+
+**Not tested:** I do not have an AWS account, so `terraform plan/apply`, the EC2 deployment with smoke test and rollback, and CloudWatch Logs have not been run. The code for these is included but unverified.
