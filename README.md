@@ -111,7 +111,13 @@ pytest --cov=app --cov-report=term-missing
 
 - Multi-stage build on `python:3.13.15-alpine3.24`
 - Runs as UID 10001, with HEALTHCHECK and OCI labels
-- Final image size: **TODO0** (run `docker image ls devops-task` after building)
+- Final image size: **94.3 MB** on disk, **23 MB** compressed content (`docker image ls devops-task`)
+
+```text
+IMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA
+devops-task:1.0.0   536deecfc30c       94.3MB           23MB
+devops-task:1.0.1   5aa6423c75bf       94.3MB           23MB
+```
 
 ## CI/CD
 
@@ -174,7 +180,7 @@ GitHub numeric IDs: `curl -s https://api.github.com/repos/OWNER/REPO`, using the
 Requires Docker, k3d and kubectl. k3d includes Traefik (Ingress) and metrics-server (needed by the HPA).
 
 ```sh
-k3d cluster create devops -p "8081:80@loadbalancer"
+k3d cluster create devops --agents 2 -p "8081:80@loadbalancer"   # 1 server, 2 agents
 docker build -t devops-task:1.0.0 .
 k3d image import devops-task:1.0.0 -c devops
 
@@ -190,7 +196,7 @@ Without Ingress: `kubectl -n devops-task port-forward svc/devops-task 8082:80`.
 
 ### Zero-downtime update and rollback
 
-Run `bash scripts/check-availability.sh` in a second terminal, then:
+Run `bash scripts/check-availability.sh http://devops-task.localhost:8081/ 180` in a second terminal, then:
 
 ```sh
 docker build --build-arg APP_VERSION=1.0.1 -t devops-task:1.0.1 .
@@ -203,6 +209,101 @@ kubectl -n devops-task rollout status deployment/devops-task
 ```
 
 How downtime is avoided: `maxUnavailable: 0`, a readiness probe, a `preStop` sleep while the pod is removed from the Service, and graceful SIGTERM handling.
+
+### Test results
+
+Run on a k3d cluster (1 server, 2 agents) on a Rocky Linux 9 VM. The output below is excerpted from the [full log](docs/evidence/k8s-log.txt).
+
+**Cluster**
+
+```text
+NAME                  STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                 CONTAINER-RUNTIME
+k3d-devops-agent-0    Ready    <none>          9s    v1.35.5+k3s1   172.18.0.4    <none>        K3s v1.35.5+k3s1   5.14.0-741.22.1.el9_9.x86_64   containerd://2.2.3-k3s1
+k3d-devops-agent-1    Ready    <none>          9s    v1.35.5+k3s1   172.18.0.3    <none>        K3s v1.35.5+k3s1   5.14.0-741.22.1.el9_9.x86_64   containerd://2.2.3-k3s1
+k3d-devops-server-0   Ready    control-plane   12s   v1.35.5+k3s1   172.18.0.2    <none>        K3s v1.35.5+k3s1   5.14.0-741.22.1.el9_9.x86_64   containerd://2.2.3-k3s1
+```
+
+**Deployed resources** (Pods, Service, Ingress, HPA)
+
+```text
+NAME                               READY   STATUS    RESTARTS   AGE     IP          NODE                  NOMINATED NODE   READINESS GATES
+pod/devops-task-76574d5796-dpg89   1/1     Running   0          2m23s   10.42.2.3   k3d-devops-server-0   <none>           <none>
+pod/devops-task-76574d5796-qdrc2   1/1     Running   0          2m23s   10.42.0.4   k3d-devops-agent-0    <none>           <none>
+
+NAME                  TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE     SELECTOR
+service/devops-task   ClusterIP   10.43.116.199   <none>        80/TCP    2m23s   app.kubernetes.io/name=devops-task
+
+NAME                                    CLASS     HOSTS                   ADDRESS                            PORTS   AGE
+ingress.networking.k8s.io/devops-task   traefik   devops-task.localhost   172.18.0.2,172.18.0.3,172.18.0.4   80      2m23s
+
+NAME                                              REFERENCE                TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/devops-task   Deployment/devops-task   cpu: 2%/70%   2         5         2          2m23s
+```
+
+**Security context:** non-root user and read-only root filesystem
+
+```text
+uid=10001(app) gid=10001(app) groups=10001(app)
+touch: /test: Read-only file system
+command terminated with exit code 1
+```
+
+**Resource usage**
+
+```text
+NAME                           CPU(cores)   MEMORY(bytes)
+devops-task-76574d5796-dpg89   3m           35Mi
+devops-task-76574d5796-qdrc2   3m           35Mi
+```
+
+**Rolling update, 1.0.0 to 1.0.1**
+
+```text
+deployment.apps/devops-task image updated
+Waiting for deployment "devops-task" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+deployment "devops-task" successfully rolled out
+NAME                           READY   STATUS        RESTARTS   AGE
+devops-task-6d97b9b55c-dgxfv   1/1     Running       0          23s
+devops-task-6d97b9b55c-h2gws   1/1     Running       0          11s
+devops-task-76574d5796-dpg89   1/1     Terminating   0          2m52s
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.1"}
+```
+
+**Rollback with `kubectl rollout undo`, back to 1.0.0**
+
+```text
+deployment.apps/devops-task rolled back
+Waiting for deployment "devops-task" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "devops-task" rollout to finish: 1 old replicas are pending termination...
+deployment "devops-task" successfully rolled out
+deployment.apps/devops-task
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+
+{"message":"Hello from DevOps Task!","status":"running","version":"1.0.0"}
+```
+
+**Availability during the update and the rollback** (no failed requests)
+
+```text
+requests=537 failed=0
+```
 
 ### What would change on EKS
 
@@ -277,7 +378,11 @@ Docker Desktop: host metrics describe its Linux VM, and the `rslave` mount optio
 
 ### Screenshots
 
-Add `application.png`, `host.png` and `containers.png` to `docs/screenshots/`.
+<!-- Add the three images to docs/screenshots/, then remove this comment line and the closing one.
+![Application dashboard](docs/screenshots/application.png)
+![Host dashboard](docs/screenshots/host.png)
+![Containers dashboard](docs/screenshots/containers.png)
+-->
 
 ## System health script
 
@@ -396,15 +501,19 @@ A staging environment that runs all month adds about the same again. T3 instance
 
 I used Claude (an AI assistant by Anthropic) heavily in this task: it analysed the task document and generated the first version of the application, Dockerfile, workflows, Terraform, Kubernetes manifests, observability configuration, health script and this README.
 
-**What I ran and checked myself:** TODO (list only what you actually did, and what you changed or fixed).
+**What I ran and checked myself** (on a Rocky Linux 9 VM, using an AI-written script for the Kubernetes steps):
+
+- Built the images and created the k3d cluster
+- Deployed the manifests and checked the Pods, Service, Ingress and HPA
+- Confirmed the container runs as UID 10001 with a read-only root filesystem
+- Ran the rolling update and `rollout undo` while sending requests (537 requests, 0 failed)
+- Started the Docker Compose monitoring stack
 
 ## Evidence
 
-TODO: add links or screenshots for each item you have.
-
+- [x] Rolling update and `rollout undo` output: [Kubernetes test results](#test-results)
+- [ ] Grafana dashboards (see Observability > Screenshots)
 - [ ] Pull request with passing checks
 - [ ] Successful deploy run (workflow log)
 - [ ] `terraform plan` and `apply`
 - [ ] CloudWatch log group
-- [ ] Rolling update and `rollout undo` output
-- [ ] Grafana dashboards (see Observability > Screenshots)
