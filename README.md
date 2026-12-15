@@ -17,7 +17,7 @@ A small FastAPI service taken from source code to a containerised, tested, deplo
 | CI/CD | A GitHub repository with Actions enabled |
 
 ```sh
-git clone https://github.com/OWNER/devops-task.git
+git clone https://github.com/bdonik79/devops-task.git
 cd devops-task
 ```
 
