@@ -529,7 +529,10 @@ I used Claude (an AI assistant by Anthropic) heavily in this task: it analysed t
 - [x] Rolling update and `rollout undo` output: [Kubernetes test results](#test-results)
 - [ ] Grafana dashboards (see Observability > Screenshots)
 - [x] CI and image push on `main`: [CI/CD run results](#cicd-run-results)
-- [ ] Pull request with passing checks
+- [x] Pull request with passing checks (PR #1, all 3 checks passed)
+
+![PR checks](docs/screenshots/pr-checks.png)
+
 - [ ] Successful deploy run (workflow log)
 - [ ] `terraform plan` and `apply`
 - [ ] CloudWatch log group
