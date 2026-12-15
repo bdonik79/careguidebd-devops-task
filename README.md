@@ -392,11 +392,17 @@ Docker Desktop: host metrics describe its Linux VM, and the `rslave` mount optio
 
 ### Screenshots
 
-<!-- Add the three images to docs/screenshots/, then remove this comment line and the closing one.
+**Application** (captured while no traffic was running, so the rate, latency and log panels show no activity)
+
 ![Application dashboard](docs/screenshots/application.png)
+
+**Host**
+
 ![Host dashboard](docs/screenshots/host.png)
+
+**Containers**
+
 ![Containers dashboard](docs/screenshots/containers.png)
--->
 
 ## System health script
 
@@ -527,7 +533,7 @@ I used Claude (an AI assistant by Anthropic) heavily in this task: it analysed t
 ## Evidence
 
 - [x] Rolling update and `rollout undo` output: [Kubernetes test results](#test-results)
-- [ ] Grafana dashboards (see Observability > Screenshots)
+- [x] Grafana dashboards: [Screenshots](#screenshots)
 - [x] CI and image push on `main`: [CI/CD run results](#cicd-run-results)
 - [x] Pull request with passing checks (PR #1, all 3 checks passed)
 
